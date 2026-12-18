@@ -1,0 +1,20 @@
+# Godot 4 忽略项
+.godot/
+/android/
+/build/
+*.translation
+
+# 导出产物
+build/
+export/
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+*.tmp
+
+# 凭据相关
+export_presets.cfg.local
+
+# 注意：*.uid 文件【不要】忽略（4.4+ 必须提交，否则新克隆引用会断）
+# 注意：export_presets.cfg 4.1+ 不含凭据，可提交

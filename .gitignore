@@ -1,0 +1,5 @@
+# WorkBuddy 工作区数据（不入库）
+.workbuddy/
+
+# 引擎日志
+*.log

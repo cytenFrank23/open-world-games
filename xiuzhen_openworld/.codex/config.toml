@@ -1,0 +1,21 @@
+# Codex MCP 配置模板 —— 修真开放世界
+# 用法：
+#   1) 把 GODOT_PATH 改成你本机 godot 可执行文件的绝对路径
+#   2) 选一种 MCP：默认用 headless 的 coding-solo（零侵入、最稳）
+#   3) 重启 Codex，进项目目录运行 codex，输入 /mcp 检查连接
+# 详见 docs/ 与 AGENTS.md
+
+# ===== 方案 A：Coding-Solo headless（推荐入门，不用开编辑器）=====
+[mcp_servers.godot]
+command = "npx"
+args = ["-y", "@coding-solo/godot-mcp@0.1.1"]
+tool_timeout_sec = 300
+startup_timeout_sec = 30
+[mcp_servers.godot.env]
+GODOT_PATH = "/Applications/Godot.app/Contents/MacOS/Godot"  # ←改成你的路径
+
+# ===== 方案 B：Godot AI（需 Godot 4.7+，装插件后点 Configure Codex 自动生成）=====
+# 装 hi-godot/godot-ai 插件后，编辑器面板会自动写入对应配置，一般无需手填。
+
+# ===== 方案 C：Godot MCP Native（AssetLib 装插件，自带 gdmcp CLI）=====
+# 启用插件后在 MCP dock → CLI Tools 获取配置。

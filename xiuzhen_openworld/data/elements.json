@@ -1,0 +1,12 @@
+{
+  "elements": ["金", "木", "水", "火", "土"],
+  "generation": { "金": "水", "水": "木", "木": "火", "火": "土", "土": "金" },
+  "overcome": { "金": "木", "木": "土", "土": "水", "水": "火", "火": "金" },
+  "reactions": [
+    { "a": "火", "b": "木", "result": "燎原",   "effect": "dot_burn",   "desc": "持续燃烧伤害" },
+    { "a": "水", "b": "金", "result": "淬锋",   "effect": "next_hit_up","desc": "下次攻击增伤" },
+    { "a": "土", "b": "木", "result": "藤蔓",   "effect": "root",       "desc": "束缚定身" },
+    { "a": "火", "b": "金", "result": "熔金",   "effect": "armor_break","desc": "破甲" },
+    { "a": "水", "b": "火", "result": "蒸腾",   "effect": "blind_slow", "desc": "范围致盲减速" }
+  ]
+}

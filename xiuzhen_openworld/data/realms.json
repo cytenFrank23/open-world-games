@@ -1,0 +1,8 @@
+{
+  "realms": [
+    { "name": "炼气", "layers": 13, "spirit_bonus": 0.0,   "cultivation_to_break": 100 },
+    { "name": "筑基", "layers": 3,  "spirit_bonus": 50.0,  "cultivation_to_break": 500 },
+    { "name": "金丹", "layers": 3,  "spirit_bonus": 150.0, "cultivation_to_break": 2000 },
+    { "name": "元婴", "layers": 3,  "spirit_bonus": 400.0, "cultivation_to_break": 8000 }
+  ]
+}

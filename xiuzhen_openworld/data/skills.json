@@ -1,0 +1,7 @@
+{
+  "skills": [
+    { "id": "sword_basic",  "name": "基础剑法",   "type": "melee",  "element": "金", "spirit_cost": 5.0,  "damage": 20.0 },
+    { "id": "talisman_fire","name": "火符",       "type": "talisman","element": "火", "spirit_cost": 15.0, "damage": 35.0 },
+    { "id": "sword_wood",   "name": "青木剑诀",   "type": "melee",  "element": "木", "spirit_cost": 8.0,  "damage": 25.0 }
+  ]
+}
