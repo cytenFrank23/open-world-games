@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>修真开放世界 · GDD v3.0 规划思维导图</title>
+<style>
+  :root{
+    --bg:#f6f4ee; --panel:#fffdf8; --ink:#1f2a24; --ink-2:#4c5a52; --ink-3:#7b8780;
+    --line:#cfd8cf; --accent:#146b4a; --accent-2:#8a5a1f; --shadow:0 2px 8px rgba(31,42,36,.08);
+    --c1:#146b4a; --c2:#a34a2a; --c3:#8a5a1f; --c4:#1f5f8b; --c5:#5c4b9a; --c6:#8f2f5f; --c7:#2f6f6a;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Segoe UI",system-ui,sans-serif;
+    font-size:14px; line-height:1.55; display:flex; flex-direction:column; overflow:hidden;
+  }
+  header{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    padding:10px 16px; background:var(--panel); border-bottom:1px solid var(--line);
+    box-shadow:var(--shadow); z-index:5;
+  }
+  header h1{font-size:16px; margin:0; letter-spacing:.5px; white-space:nowrap}
+  header h1 small{color:var(--ink-3); font-weight:400; margin-left:8px; font-size:12px}
+  .tools{display:flex; align-items:center; gap:8px; margin-left:auto; flex-wrap:wrap}
+  .tools input[type=search]{
+    width:200px; padding:6px 10px; border:1px solid var(--line); border-radius:8px;
+    background:#fff; color:var(--ink); font-size:13px; outline:none;
+  }
+  .tools input[type=search]:focus{border-color:var(--accent)}
+  button{
+    padding:6px 11px; border:1px solid var(--line); border-radius:8px; background:#fff;
+    color:var(--ink-2); font-size:12.5px; cursor:pointer; white-space:nowrap;
+  }
+  button:hover{border-color:var(--accent); color:var(--accent)}
+  button.on{background:var(--accent); border-color:var(--accent); color:#fff}
+  #viewport{flex:1; overflow:auto; position:relative; padding:24px 32px 60px; cursor:grab}
+  #viewport.dragging{cursor:grabbing}
+  #canvas{transform-origin:0 0; display:inline-block; min-width:100%}
+
+  .row{display:flex; align-items:center; position:relative}
+  .children{display:flex; flex-direction:column; justify-content:center; gap:4px;
+    margin-left:22px; padding-left:22px; border-left:1.5px solid var(--line); position:relative}
+  .row.collapsed > .children{display:none}
+  .children > .row::before{
+    content:""; position:absolute; left:-22px; top:50%; width:22px; height:1.5px; background:var(--line);
+  }
+  .node{
+    display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:9px;
+    border:1px solid var(--line); background:var(--panel); color:var(--ink);
+    white-space:nowrap; cursor:pointer; user-select:none; position:relative;
+    transition:background .12s, border-color .12s, box-shadow .12s;
+  }
+  .node:hover{border-color:var(--accent); box-shadow:var(--shadow)}
+  .node .dot{width:7px; height:7px; border-radius:50%; background:var(--accent); flex:none}
+  .node .cnt{
+    font-size:11px; color:var(--ink-3); background:rgba(31,42,36,.06);
+    padding:0 6px; border-radius:9px; margin-left:2px;
+  }
+  .row.collapsed > .node .cnt::after{content:"+"; margin-left:2px}
+  .node .mark{font-size:11px; color:var(--c2); font-weight:600}
+
+  /* 分支配色 */
+  .b0 > .node{background:#146b4a; color:#fff; border-color:#146b4a; font-weight:600; font-size:15px; padding:8px 15px}
+  .b0 > .node .dot{background:#ffe9a8}
+  .b0 > .node .cnt{background:rgba(255,255,255,.18); color:#e8f2ec}
+  .b1 > .node{background:#e8f3ed; border-color:#a9cdbb; color:#0e4d36; font-weight:600}
+  .b1 > .node .dot{background:var(--c1)}
+  .b2 > .node{background:#fbeee7; border-color:#e2b7a3; color:#7a3418; font-weight:600}
+  .b2 > .node .dot{background:var(--c2)}
+  .b3 > .node{background:#f8f0df; border-color:#dcc596; color:#6a4412; font-weight:600}
+  .b3 > .node .dot{background:var(--c3)}
+  .b4 > .node{background:#e7f0f7; border-color:#a5c4dc; color:#154866; font-weight:600}
+  .b4 > .node .dot{background:var(--c4)}
+  .b5 > .node{background:#eeeafa; border-color:#bdb1e2; color:#443585; font-weight:600}
+  .b5 > .node .dot{background:var(--c5)}
+  .b6 > .node{background:#fae9f1; border-color:#e0a9c4; color:#6d1f46; font-weight:600}
+  .b6 > .node .dot{background:var(--c6)}
+  .b7 > .node{background:#e6f2f1; border-color:#a3cbc8; color:#1d504c; font-weight:600}
+  .b7 > .node .dot{background:var(--c7)}
+  .hit > .node{outline:2px solid #d9a021; outline-offset:1px}
+  .dim > .node{opacity:.45}
+
+  footer{
+    display:flex; gap:16px; flex-wrap:wrap; align-items:center;
+    padding:7px 16px; border-top:1px solid var(--line); background:var(--panel);
+    font-size:12px; color:var(--ink-3);
+  }
+  footer b{color:var(--ink-2); font-weight:600}
+  .legend{display:flex; gap:10px; flex-wrap:wrap}
+  .legend span{display:inline-flex; align-items:center; gap:5px}
+  .legend i{width:8px; height:8px; border-radius:50%; display:inline-block}
+</style>
+</head>
+<body>
+<header>
+  <h1>修真开放世界 · 规划思维导图 <small>GDD v3.0 · 2026-12-18</small></h1>
+  <div class="tools">
+    <input id="q" type="search" placeholder="搜索节点，如：古令 / 拍卖行 / 触屏" autocomplete="off">
+    <button id="btnLevel">折叠到二级</button>
+    <button id="btnAll">展开全部</button>
+    <button id="btnZoomOut" title="缩小">−</button>
+    <button id="btnZoomIn" title="放大">+</button>
+    <button id="btnFit" title="复位">复位</button>
+  </div>
+</header>
+<div id="viewport"><div id="canvas"></div></div>
+<footer>
+  <span>点击节点展开 / 折叠；拖拽空白处平移；<b>★</b> 表示 v3.0 新增或重点</span>
+  <span class="legend">
+    <span><i style="background:#146b4a"></i>产品与世界观</span>
+    <span><i style="background:#a34a2a"></i>系统设计</span>
+    <span><i style="background:#8a5a1f"></i>表现层</span>
+    <span><i style="background:#1f5f8b"></i>技术架构</span>
+    <span><i style="background:#5c4b9a"></i>里程碑与协作</span>
+    <span><i style="background:#8f2f5f"></i>v3.0 扩展</span>
+    <span><i style="background:#2f6f6a"></i>交付物与下一步</span>
+  </span>
+</footer>
+<script>
+const DATA = {
+  t:"《修真开放世界》GDD v3.0", c:[
+    {t:"① 产品与世界观（§1–§3）", c:[
+      {t:"一句话定位", c:[
+        {t:"五行生克战斗 × 御剑丈量山水 × 闭关破境仪式"},
+        {t:"第三人称修真开放世界动作 RPG"}
+      ]},
+      {t:"七大体验支柱 P1–P7", c:[
+        {t:"P1 御剑凌空，以真气丈量天地"},
+        {t:"P2 五行相生相克（10 种反应）"},
+        {t:"P3 闭关破境（22 层 + 心魔劫）"},
+        {t:"P4 山水有灵，处处皆机缘（POI 密度）"},
+        {t:"P5 道法自然，功法自由构筑"},
+        {t:"P6 一钥开一境，万径通幽 ★"},
+        {t:"P7 衣袂飘飘，同道相逢 ★"},
+        {t:"反支柱：不抽卡 / 不卖数值 / 不做实时同屏 PVP"}
+      ]},
+      {t:"平台与性能规格", c:[
+        {t:"主渲染基线 Compatibility（PC / Web / Android 一致）"},
+        {t:"PC 可选 Forward+ 高画质预设（仅视觉，不改玩法）"},
+        {t:"v1.0：Win x64 + Web + Android 三端验证"},
+        {t:"v2.0：+ 在线账号 / 云存档 / 交易行"},
+        {t:"手机 720p 30fps · PC 1080p 60fps"}
+      ]},
+      {t:"核心循环", c:[
+        {t:"秒级：挂元素 → 触发反应 → 破韧 → 拾取"},
+        {t:"分钟级：御剑 / 攀爬 → 神识扫描 → 解谜 / 宝箱"},
+        {t:"小时级：主线 / 悬赏 → 炼丹炼器 → 闭关破境"},
+        {t:"长线：功法收集 / 图鉴 / 好感 / 灵田 / 染色"}
+      ]},
+      {t:"黄金一小时（第一小时节奏）", c:[
+        {t:"0–3 分：开场 + 落霞村醒来"},
+        {t:"8–15 分：妖狼袭村，首次战斗"},
+        {t:"15–22 分：测灵根 + 解锁御剑"},
+        {t:"35–45 分：首次五行反应教学"},
+        {t:"45–60 分：净化灵脉节点 → 传送 + 神识"}
+      ]}
+    ]},
+
+    {t:"② 系统设计（§4–§9）", c:[
+      {t:"角色与成长（§4）", c:[
+        {t:"四维属性：根骨 / 悟性 / 神识 / 气运"},
+        {t:"三出身：剑宗遗孤 / 药谷传人 / 散修游侠"},
+        {t:"灵根三档：天灵根 / 双灵根 / 杂灵根"},
+        {t:"22 层境界 L1–L22（炼气→筑基→金丹→元婴）"},
+        {t:"大境界破境仪式：引灵 → 五行运转 → 心魔劫"},
+        {t:"26 门功法：普攻 / 主动 / 身法 / 心法 / 绝技"},
+        {t:"双功法盘切换 + 本命法宝 + 道韵绝技"}
+      ]},
+      {t:"战斗系统（§6）", c:[
+        {t:"伤害公式 + DamageResolver 结算管线"},
+        {t:"五行 10 种两两反应（燃烧 / 淬锋 / 藤蔓 / 熔金…）"},
+        {t:"元素附着、衰减与反应冷却 ICD"},
+        {t:"破韧 → 破防 → 易伤 → 抗性恢复"},
+        {t:"状态：燃烧 / 流血 / 回春 / 禁疗 / 破甲 / 易伤"},
+        {t:"敌人 AI 状态机 + 3 普通底模 + 5 变体"},
+        {t:"首领：世界 Boss 苍梧 · 隐藏 Boss 蚀灵根母"},
+        {t:"训练场木桩复现 10 种反应（M1 验收）"}
+      ]},
+      {t:"探索与移动（§5）", c:[
+        {t:"状态机：走 / 跑 / 跳 / 闪避 / 攀岩 / 踏水 / 御剑"},
+        {t:"灵力 = 探索体力 + 功法资源（双用）"},
+        {t:"灵力归零：禁御剑 / 踏水 / 闪避，攀岩减速"},
+        {t:"神识扫描发现隐藏点与解谜线索"},
+        {t:"昼夜 / 天气 / 灵潮日（每 7 日）"},
+        {t:"区域禁制：五区远景 + 提示（v1.0）"}
+      ]},
+      {t:"世界设计（§7）", c:[
+        {t:"六区：青岚谷 / 丹霞岭 / 万剑冢 / 沧澜泽 / 流沙古国 / 昆仑天阙"},
+        {t:"青岚谷 v1.0：3.2×3.2 km 地表 + 地底 3 层 + 云上悬岛"},
+        {t:"九片区（§7.3.4）", c:[
+          {t:"落霞盆地（村落 / 坊市 / 青木祠）"},
+          {t:"北崖云脊（洞府入口 / 观星台）"},
+          {t:"东岭赤霞（风铃塔云梯 / 矿脉）"},
+          {t:"南泽雾林（月牙湖 / 竹海）"},
+          {t:"西崖剑壁（青木宗遗址 / 水潭）"},
+          {t:"灵脉洞网（地底 L1）"},
+          {t:"青木宗地宫（地底 L2）"},
+          {t:"神木根庭（地底 L3）"},
+          {t:"云上听风悬岛（云上层）"}
+        ]},
+        {t:"POI ≈ 110：12 灵脉 / 43 宝箱 / 12 解谜 / 7 观景 / 8 妖巢 / 8 奇遇 / 5 副本入口…"},
+        {t:"世界事件 / 势力声望 / 坊市经济"},
+        {t:"其余五区：4×4 km 规划，v1.0 仅远景 + 数据登记"}
+      ]},
+      {t:"生活与制造（§8）", c:[
+        {t:"背包 60 格 + 仓库 + 堆叠 / 品质"},
+        {t:"炼丹：火候小游戏 + 品质阈值（凡 / 良 / 优 / 极品）"},
+        {t:"炼器：强化成功率 + 词条 + 炉温"},
+        {t:"制符：传送符 / 攻伐符 / 护身符"},
+        {t:"洞府：灵田 / 丹房 / 聚灵阵（可升级）"},
+        {t:"掉落表 + 商店 + 绑定 / 流通双轨（预留）"}
+      ]},
+      {t:"任务与叙事（§9）", c:[
+        {t:"QuestSystem：接取 / 阶段 / 目标 / 奖励幂等"},
+        {t:"主线 7 章（第一幕–第五幕闭环）"},
+        {t:"支线 14 条 · 悬赏 3 类 · 奇遇 8 个"},
+        {t:"对话系统：条件选项 + 效果 + flag"},
+        {t:"过场仅关键节点（开场 30s / 破境 15s / 片尾 20s）"}
+      ]}
+    ]},
+
+    {t:"③ 表现层（§10–§12）", c:[
+      {t:"UI「墨卷金章」（§10）", c:[
+        {t:"颜色 token / 字体 / 间距体系（奶油底 × 墨绿）"},
+        {t:"HUD：血 / 灵力 / 境界 / 功法盘 / 小地图 / 追踪"},
+        {t:"菜单：背包 / 角色 / 功法 / 地图 / 任务 / 图鉴 / 设置"},
+        {t:"手柄支持 + 全键位重绑（除 Esc）"},
+        {t:"无障碍：字号 / 色弱 / 字幕 / 降低闪烁"}
+      ]},
+      {t:"美术「工笔青绿·卡通三维」（§11）", c:[
+        {t:"色彩脚本（九片区主色与雾色）"},
+        {t:"角色 / 敌人造型规范（轮廓优先）"},
+        {t:"场景分层（远景画片 / 中景 / 近景）"},
+        {t:"VFX 与 Shader 清单（Compatibility 子集）"},
+        {t:"资产预算 + 占位优先（M0–M3 胶囊人 / 白模）"}
+      ]},
+      {t:"音频（§12）", c:[
+        {t:"东方民乐 × 环境氛围 × 仙侠空灵"},
+        {t:"总线：Master / BGM / SFX / Ambient / UI / Voice"},
+        {t:"自适应音乐状态（探索 / 战斗 / Boss / 破境）"},
+        {t:"曲目表 + SFX 清单 + Web 音频解锁策略"}
+      ]}
+    ]},
+
+    {t:"④ 技术架构（§13）", c:[
+      {t:"工程与 Autoload", c:[
+        {t:"目录：autoload / scenes / scripts / data / tests / assets"},
+        {t:"顺序：Settings → EventBus → DataRegistry → … → SceneRouter"},
+        {t:"EventBus 信号全集（跨系统唯一通道）"},
+        {t:"实体组件树：CharacterBody3D + Component"},
+        {t:"物理层 1–9 层名与用途（判定与体积分离）"}
+      ]},
+      {t:"核心模块", c:[
+        {t:"DataRegistry：JSON 加载 + 强校验 + 缓存"},
+        {t:"CombatMath 纯函数 + DamageResolver 管线"},
+        {t:"Player 状态机 + TouchHud 平台适配"},
+        {t:"ChunkManager：64m 区块流式 + 浮动原点"},
+        {t:"NavigationRegion3D + 寻路节流（0.25s）"},
+        {t:"SaveSystem v2：版本化 / 校验 / .bak / 原子写"},
+        {t:"SceneRouter：区域 / 副本切换与统一转场"}
+      ]},
+      {t:"性能与质量", c:[
+        {t:"预算：区块提交 ≤4ms/帧 · 对象池 · AnimationTree 仅近处"},
+        {t:"画质预设：低 / 中 / 高 / 极致（Compatibility 子集）"},
+        {t:"编码规范：类型优先 · ≤400 行 · 禁用清单"},
+        {t:"测试：run_tests.gd + 12 个 test_*.gd"},
+        {t:"调试：F3 浮层 · 训练场 · 控制台命令（release 隔离）"},
+        {t:"构建与导出：三端预设（详见 §20）"}
+      ]}
+    ]},
+
+    {t:"⑤ 里程碑与协作（§14–§16）", c:[
+      {t:"里程碑（§14）", c:[
+        {t:"M0 骨架（进行中）", c:[
+          {t:"icon.svg · autoload 扩展 · 可见启动场景"},
+          {t:"tests/run_tests.gd + test_runner.gd"},
+          {t:"tools/validate_data.gd 数据校验"}
+        ]},
+        {t:"M1 数值内核", c:[
+          {t:"22 层境界 / 10 反应 / 26 功法 / 物品 / 敌人 / 掉落"},
+          {t:"训练场木桩复现 10 种反应"}
+        ]},
+        {t:"M2 手感", c:[
+          {t:"Player 控制 + 战斗反馈 + 御剑 / 踏水 / 攀岩"}
+        ]},
+        {t:"M3 世界", c:[
+          {t:"3.2km 流式地表 + 落霞村 + 九片区白模 + 12 灵脉"}
+        ]},
+        {t:"M4 内容", c:[
+          {t:"7 章主线 + 14 支线 + D1–D5 + 生活制造 + 苍梧"},
+          {t:"Web 每日出包，手机浏览器可跑首章"}
+        ]},
+        {t:"M5 交付", c:[
+          {t:"UI / 音频 / 美术升级"},
+          {t:"Win exe + Web 站点 + Android APK 三端发布"}
+        ]},
+        {t:"M6 在线（v2.0）", c:[
+          {t:"Online-1：账号 / 云存档 / 冲突面板"},
+          {t:"Online-2：账本 / 拍卖行 / 邮件"},
+          {t:"Online-3：交易 / 好友 / 排行 / 反 RMT"}
+        ]}
+      ]},
+      {t:"Codex 协作手册（§15）", c:[
+        {t:"固定开场 5 步：AGENTS → §13 → 系统章节 → §14 → §16"},
+        {t:"任务模板：里程碑 / 目标 / 依据 / 文件 / 不做 / 验收"},
+        {t:"交付报告格式（做了什么 / 改文件 / 测试 / 假设）"},
+        {t:"硬性禁止 8 条（硬编码 / 跳 DataRegistry / 不提交构建物…）"},
+        {t:"常见坑表（hurtbox / 导航节流 / 存档只存 id / Shader 兼容）"}
+      ]},
+      {t:"附录（§16）", c:[
+        {t:"16.A 数据表清单（16 张表）"},
+        {t:"16.B JSON Schema（realms / elements / skills / items / keys_gates / quests）"},
+        {t:"16.C 默认键位表（键鼠 / 手柄 / 触屏三列对照）"},
+        {t:"16.D 首版数值速查"},
+        {t:"16.E 术语表（强制统一写法）"},
+        {t:"16.F 存档结构速查（save_ver: 2）"},
+        {t:"16.G 构建检查单"}
+      ]}
+    ]},
+
+    {t:"⑥ v3.0 扩展（§17–§20）", c:[
+      {t:"§17 宏大世界与三钥五路 ★", c:[
+        {t:"单区标准：≥16km² 地表 + 3 立体层 + 9 片区 + 3 古令 + 5 副本 + 40 箱"},
+        {t:"三层实现：地表流式 / 地底独立场景 / 云上独立场景"},
+        {t:"青岚谷三钥 + 墨阳残符", c:[
+          {t:"墨阳残符：主线 3-1 师父交予 → D1 正门"},
+          {t:"青木古令·生：主线第三章 → D2 树心 / D3 地宫"},
+          {t:"青木古令·蕴：星象之谜 + 竹海迷踪 → D4 风铃塔 / 云上风桥"},
+          {t:"青木古令·归：灵潮试炼 S 评级 → D5 蚀根之巢 / 树心隐藏门"}
+        ]},
+        {t:"D1 古修士洞府（符印 · 主线三）"},
+        {t:"D2 神木树心（生令 · 主线五 → 苍梧）"},
+        {t:"D3 青木宗地宫（生令 · 长篇支线）"},
+        {t:"D4 风铃塔（蕴令 · 隐藏支线）"},
+        {t:"D5 蚀根之巢（归令 · 隐藏挑战）"},
+        {t:"C1 灵潮试炼（时间钥 · 归令来源）"},
+        {t:"捷径回路：D1→北崖栈道 / D2→根须井 / D3→遗址碑 / D4→听风台 / D5→暗渠"},
+        {t:"无死锁：钥匙依赖图静态校验无环"}
+      ]},
+      {t:"§18 角色 · 服饰 · 叙事连续性 ★", c:[
+        {t:"24 位具名角色（云栖 / 苏青鸢 / 阿吉 / 雷大柱 / 钱多多 / 老柳 / 墨渊…）"},
+        {t:"3 位灵伴：苏青鸢 / 阿吉 / 鹿鸣（被动 + 辅助技 + 好感）"},
+        {t:"服饰：法衣（属性）vs 时装（纯外观）"},
+        {t:"部件：衣袍 / 头饰 / 面饰 / 背饰 / 武器幻化"},
+        {t:"三通道染色 + 套装 + 获取途径"},
+        {t:"叙事圣经：characters / timeline / flags / style-guide / glossary"},
+        {t:"剧本文件规范 + 七章 beat sheet + flags 连续性"}
+      ]},
+      {t:"§19 联网与交易 ★（v2.0）", c:[
+        {t:"定位：异步在线，不做实时同屏 / PVP / 实时联机副本"},
+        {t:"架构：Godot → Nginx → Fastify API → PG / Redis / 对象存储"},
+        {t:"账号 / 设备 / 会话 / 角色槽 / 云存档冲突面板"},
+        {t:"物品双轨：流通（全局 uid）vs 绑定"},
+        {t:"灵石双轨：流通灵石 vs 绑定灵石"},
+        {t:"拍卖行：一口价 / 10% 税 / 48h / 邮件发货 / 幂等购买"},
+        {t:"面对面交易：邀请 → 报价 → 锁定 → 确认 → 原子交换（3% 税）"},
+        {t:"邮件 / 好友 / 私聊 / 排行"},
+        {t:"核心表：accounts / characters / saves / item_instances / wallets / market_listings / mails / trade_sessions / audit_log"},
+        {t:"接口契约：REST /api/v1/* + WS /ws（OpenAPI 3.1）"},
+        {t:"反作弊：服务端权威 · 账本对账 · 幂等键 · 掉落配额 · 高价值服务端发放"},
+        {t:"离线 = 绑定规则 + 联网同步流程"},
+        {t:"工程预留（M5 前）：uid / tradeable / InventoryLedger / mock server"}
+      ]},
+      {t:"§20 服务端与移动端 ★", c:[
+        {t:"交付矩阵：Win exe / Web 站点 / Android APK（+AAB）"},
+        {t:"渲染红线：Compatibility 兼容 Shader，新 Shader 必过 Web + 真机"},
+        {t:"Web 导出：首包 ≤100MB · brotli · 分包 pck 二次加载"},
+        {t:"响应头：COOP / COEP / CORP + application/wasm + immutable 缓存"},
+        {t:"手机浏览器适配：横屏锁定 / 音频解锁 / 全屏 / 切后台存读"},
+        {t:"触屏 HUD：左摇杆 + 右滑视角 + 技能 1–4 + 御剑 / 闪避 / 交互 / 锁定 / 绝技"},
+        {t:"安全区 + 6 点触控 + 自定义布局 + 左手模式"},
+        {t:"移动端红线：720p 30fps · 切场景 ≤5s · 内存 ≤900MB"},
+        {t:"Android：minSdk 24 / arm64-v8a / 横屏 / 仅 INTERNET"},
+        {t:"拓扑：Compose 内测 → 小规模上线 → API 水平扩展"},
+        {t:"Nginx：同域静态 + /api + /ws + 版本目录软链"},
+        {t:"运维：保留 3 版回滚 · RTO ≤2h / RPO ≤15min · 对账接入看板"},
+        {t:"CI/CD：lint-data → import → tests → build → smoke → deploy"},
+        {t:"兼容：BUILD_ID 强一致 · save_ver 逐级迁移"}
+      ]}
+    ]},
+
+    {t:"⑦ 交付物与下一步", c:[
+      {t:"文档交付", c:[
+        {t:"docs/game-design.md（单一事实来源 · v3.0 整合版）"},
+        {t:"docs/mindmap.md（Markmap 兼容）"},
+        {t:"docs/mindmap.html（离线可交互，本文件）"},
+        {t:"docs/CHANGELOG.md（里程碑记录）"}
+      ]},
+      {t:"工程现状（M0）", c:[
+        {t:"Godot 4.8 可启动；boot.tscn 空 Node（空白属预期）"},
+        {t:"autoload 5 个：EventBus / GameState / SaveSystem / SpiritSystem / RealmSystem"},
+        {t:"数据表：elements / realms / skills / spirit（待升 v3.0 结构）"},
+        {t:"待补：icon.svg · 测试运行器 · validate_data.gd"}
+      ]},
+      {t:"立即下一步（M0 → M1）", c:[
+        {t:"补 icon.svg，消除启动 ERROR"},
+        {t:"启动场景加可见 Label，验证渲染链路"},
+        {t:"扩 autoload 与目录骨架"},
+        {t:"写 tests/run_tests.gd + test_runner.gd"},
+        {t:"realms.json 扩 22 层 · elements.json 扩 10 反应"}
+      ]}
+    ]}
+  ]
+};
+
+(function(){
+  const canvas = document.getElementById('canvas');
+  const viewport = document.getElementById('viewport');
+  let scale = 1;
+
+  function makeNode(item, branch, depth){
+    const row = document.createElement('div');
+    row.className = 'row' + (branch !== null ? ' b' + branch : ' b0');
+    const box = document.createElement('div');
+    box.className = 'node';
+    const dot = document.createElement('span'); dot.className = 'dot'; box.appendChild(dot);
+    const label = document.createElement('span'); label.className = 'lbl';
+    const raw = item.t;
+    const mark = raw.indexOf('★') >= 0;
+    label.textContent = mark ? raw.replace(' ★','') : raw;
+    box.appendChild(label);
+    if (mark){ const m = document.createElement('span'); m.className='mark'; m.textContent='★'; box.appendChild(m); }
+    if (item.c && item.c.length){
+      const cnt = document.createElement('span'); cnt.className='cnt'; cnt.textContent = item.c.length;
+      box.appendChild(cnt);
+    }
+    row.appendChild(box);
+
+    if (item.c && item.c.length){
+      const kids = document.createElement('div');
+      kids.className = 'children';
+      item.c.forEach(child => {
+        const b = branch === null ? (item.c.indexOf(child) + 1) : branch;
+        kids.appendChild(makeNode(child, Math.min(b, 7), depth + 1));
+      });
+      row.appendChild(kids);
+      box.addEventListener('click', function(e){
+        e.stopPropagation();
+        row.classList.toggle('collapsed');
+      });
+    }
+    return row;
+  }
+
+  canvas.appendChild(makeNode(DATA, null, 0));
+
+  // 初始折叠：只展开到第二层
+  function collapseTo(level){
+    const all = canvas.querySelectorAll('.row');
+    all.forEach(r => {
+      let d = 0, p = r;
+      while (p && p !== canvas){ if (p.classList && p.classList.contains('row')) d++; p = p.parentElement; }
+      if (d > level) r.classList.add('collapsed'); else r.classList.remove('collapsed');
+    });
+  }
+  // 根 row 深度按 0 计，children 中分支节点为 1（初始只展开到分支层）
+  collapseTo(1);
+
+  document.getElementById('btnLevel').onclick = function(){ collapseTo(1); };
+  document.getElementById('btnAll').onclick = function(){
+    canvas.querySelectorAll('.row').forEach(r => r.classList.remove('collapsed'));
+    setScale(0.85);
+  };
+  function setScale(s){
+    scale = Math.max(0.4, Math.min(1.6, s));
+    canvas.style.transform = 'scale(' + scale + ')';
+  }
+  document.getElementById('btnZoomIn').onclick = function(){ setScale(scale + 0.1); };
+  document.getElementById('btnZoomOut').onclick = function(){ setScale(scale - 0.1); };
+  document.getElementById('btnFit').onclick = function(){ setScale(1); viewport.scrollTo(0,0); };
+
+  // 拖拽平移
+  let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
+  viewport.addEventListener('mousedown', function(e){
+    if (e.target.closest('.node')) return;
+    dragging = true; viewport.classList.add('dragging');
+    sx = e.clientX; sy = e.clientY; sl = viewport.scrollLeft; st = viewport.scrollTop;
+  });
+  window.addEventListener('mousemove', function(e){
+    if (!dragging) return;
+    viewport.scrollLeft = sl - (e.clientX - sx);
+    viewport.scrollTop = st - (e.clientY - sy);
+  });
+  window.addEventListener('mouseup', function(){
+    dragging = false; viewport.classList.remove('dragging');
+  });
+
+  // 搜索
+  const q = document.getElementById('q');
+  function clearMarks(){
+    canvas.querySelectorAll('.hit').forEach(n => n.classList.remove('hit'));
+    canvas.querySelectorAll('.dim').forEach(n => n.classList.remove('dim'));
+  }
+  q.addEventListener('input', function(){
+    const kw = q.value.trim().toLowerCase();
+    clearMarks();
+    const rows = Array.from(canvas.querySelectorAll('.row'));
+    if (!kw){
+      collapseTo(1);
+      return;
+    }
+    // 全部折叠
+    rows.forEach(r => r.classList.add('collapsed'));
+    let hits = 0;
+    rows.forEach(r => {
+      const txt = (r.querySelector(':scope > .node .lbl') || {textContent:''}).textContent.toLowerCase();
+      const isHit = txt.indexOf(kw) >= 0;
+      if (isHit){
+        hits++;
+        r.classList.add('hit');
+        r.classList.remove('collapsed');
+        // 展开祖先
+        let p = r.parentElement;
+        while (p && p !== canvas){
+          if (p.classList && p.classList.contains('row')) p.classList.remove('collapsed');
+          p = p.parentElement;
+        }
+        // 展开本节点直接子级以便看到命中路径（不展开太深）
+        const kids = r.querySelector(':scope > .children');
+        if (kids){ kids.querySelectorAll(':scope > .row').forEach(k => k.classList.remove('collapsed')); }
+      } else {
+        r.classList.add('dim');
+      }
+    });
+    // 命中节点的兄弟路径不应变暗：简化处理——命中祖先链上的行恢复
+    rows.forEach(r => {
+      const kids = r.querySelector(':scope > .children');
+      if (!kids) return;
+      const hasHitChild = Array.from(kids.querySelectorAll('.row.hit')).length > 0;
+      if (hasHitChild){ r.classList.remove('dim'); r.classList.remove('collapsed'); }
+    });
+    if (hits === 0) collapseTo(1);
+  });
+
+  // 键盘：左右缩放
+  window.addEventListener('keydown', function(e){
+    if (document.activeElement === q) return;
+    if (e.key === '+' || e.key === '=') setScale(scale + 0.1);
+    if (e.key === '-') setScale(scale - 0.1);
+    if (e.key === '0') setScale(1);
+  });
+})();
+</script>
+</body>
+</html>
